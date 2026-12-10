@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ถอดคำจากคลิป — เรียนศัพท์ลาวจากวิดีโอของคุณ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Taviraj:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Sans+Lao:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121a2e;
+    --panel:#1b2642;
+    --panel-raised:#212e52;
+    --gold:#d4a843;
+    --gold-soft:#e7c877;
+    --ivory:#f3efe3;
+    --muted:#9ca6c2;
+    --jade:#7fb69e;
+    --danger:#d98a6a;
+    --border:#2a3658;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(212,168,67,0.12), transparent 55%),
+      var(--bg);
+    color:var(--ivory);
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    line-height:1.6;
+    min-height:100vh;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:48px 20px 80px;}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;padding:8px 0 36px;border-bottom:1px solid var(--border);margin-bottom:40px;}
+  .hero svg{position:absolute;top:-10px;right:-6px;width:120px;height:120px;opacity:0.55;}
+  .eyebrow{color:var(--gold-soft);font-size:0.92rem;margin:0 0 10px;}
+  h1{
+    font-family:'Taviraj', serif;
+    font-weight:600;
+    font-size:2.1rem;
+    margin:0 0 14px;
+    max-width:14ch;
+    color:var(--ivory);
+  }
+  .hero p{color:var(--muted);max-width:46ch;margin:0;font-size:1rem;}
+
+  /* ---------- Steps ---------- */
+  .step{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:26px 24px;
+    margin-bottom:22px;
+  }
+  .step h2{
+    font-family:'Taviraj', serif;
+    font-weight:500;
+    font-size:1.15rem;
+    margin:0 0 6px;
+    color:var(--gold-soft);
+  }
+  .step .hint{color:var(--muted);font-size:0.9rem;margin:0 0 18px;}
+
+  .dropzone{
+    border:1.5px dashed var(--border);
+    border-radius:10px;
+    padding:28px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--gold);background:rgba(212,168,67,0.06);}
+  .dropzone input{display:none;}
+  .dropzone .dz-label{color:var(--ivory);font-weight:500;}
+  .dropzone .dz-sub{color:var(--muted);font-size:0.85rem;margin-top:4px;}
+
+  .file-chip{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--panel-raised);border-radius:10px;padding:12px 16px;margin-top:14px;
+    font-size:0.92rem;
+  }
+  .file-chip span.name{color:var(--ivory);word-break:break-all;padding-right:12px;}
+  .file-chip span.size{color:var(--muted);white-space:nowrap;}
+
+  .progress-track{height:6px;border-radius:4px;background:var(--panel-raised);overflow:hidden;margin-top:14px;display:none;}
+  .progress-fill{height:100%;width:0%;background:var(--gold);transition:width .2s ease;}
+
+  button{
+    font-family:inherit;font-size:0.95rem;font-weight:500;
+    border:none;border-radius:9px;padding:12px 20px;cursor:pointer;
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  button:disabled{opacity:0.45;cursor:not-allowed;}
+  button:active:not(:disabled){transform:scale(0.98);}
+  .btn-primary{background:var(--gold);color:#1a1506;margin-top:16px;}
+  .btn-primary:hover:not(:disabled){background:var(--gold-soft);}
+  .btn-ghost{background:transparent;color:var(--ivory);border:1px solid var(--border);}
+  .btn-ghost:hover:not(:disabled){border-color:var(--gold);}
+
+  textarea{
+    width:100%;min-height:140px;resize:vertical;
+    background:var(--panel-raised);color:var(--ivory);
+    border:1px solid var(--border);border-radius:10px;
+    padding:14px;font-family:'Noto Sans Lao','IBM Plex Sans Thai',sans-serif;
+    font-size:1rem;line-height:1.7;
+  }
+  textarea:focus{outline:none;border-color:var(--gold);}
+  .caveat{font-size:0.82rem;color:var(--muted);margin-top:10px;}
+
+  /* ---------- Vocab results ---------- */
+  #vocabSection{display:none;}
+  .vocab-meta{color:var(--muted);font-size:0.88rem;margin:0 0 16px;}
+  .vocab-grid{
+    display:grid;grid-template-columns:repeat(auto-fill, minmax(132px,1fr));
+    gap:10px;
+  }
+  .vocab-card{
+    background:var(--panel-raised);border:1px solid var(--border);
+    border-radius:10px;padding:14px 12px;text-align:center;
+  }
+  .vocab-word{font-family:'Noto Sans Lao',sans-serif;font-size:1.15rem;color:var(--ivory);}
+  .vocab-count{color:var(--jade);font-size:0.78rem;margin-top:4px;}
+
+  /* ---------- Status / cleanup footer ---------- */
+  .status-row{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:0.88rem;color:var(--muted);}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--jade);flex:none;}
+  .dot.warn{background:var(--danger);}
+
+  .countdown-box{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--panel-raised);border-radius:10px;padding:16px 18px;margin-top:16px;
+    flex-wrap:wrap;gap:12px;
+  }
+  .countdown-box .label{color:var(--muted);font-size:0.88rem;}
+  .countdown-box .time{font-family:'Taviraj',serif;font-size:1.4rem;color:var(--gold-soft);}
+
+  footer{margin-top:40px;color:var(--muted);font-size:0.82rem;text-align:center;}
+  a{color:var(--gold-soft);}
+
+  @media (max-width:480px){
+    h1{font-size:1.7rem;}
+    .wrap{padding:32px 16px 60px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 95 Q35 70 60 90 T110 85" stroke="#d4a843" stroke-width="2" opacity="0.6"/>
+      <path d="M5 70 Q35 45 65 65 T115 55" stroke="#7fb69e" stroke-width="2" opacity="0.5"/>
+      <circle cx="95" cy="22" r="9" fill="#d4a843" opacity="0.35"/>
+    </svg>
+    <p class="eyebrow">เครื่องมือเรียนภาษาลาวจากคลิปของคุณเอง</p>
+    <h1>ถอดคำจากคลิป</h1>
+    <p>อัปโหลดคลิปที่มีเสียงพูดภาษาลาว วางบทพูดหรือซับไตเติลที่คุณมีอยู่แล้ว แล้วให้เว็บนี้แยกคำศัพท์ที่ไม่ซ้ำกันออกมาให้ทบทวน คลิปของคุณจะถูกลบออกจากระบบอัตโนมัติภายใน 15 นาที เพื่อคืนพื้นที่ให้คนอื่นใช้ต่อ</p>
+  </div>
+
+  <!-- Step 1: upload -->
+  <div class="step">
+    <h2>1 — อัปโหลดคลิป</h2>
+    <p class="hint">รองรับไฟล์วิดีโอทั่วไป (mp4, mov, webm) เก็บไว้ชั่วคราวเท่านั้น</p>
+
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept="video/*" />
+      <div class="dz-label">แตะเพื่อเลือกไฟล์ หรือวางไฟล์ตรงนี้</div>
+      <div class="dz-sub">ไฟล์จะถูกลบอัตโนมัติใน 15 นาทีหลังอัปโหลด</div>
+    </label>
+
+    <div class="file-chip" id="fileChip" style="display:none;">
+      <span class="name" id="fileName"></span>
+      <span class="size" id="fileSize"></span>
+    </div>
+
+    <div class="progress-track" id="progressTrack">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <button class="btn-primary" id="uploadBtn" disabled>อัปโหลดคลิป</button>
+
+    <div class="countdown-box" id="countdownBox" style="display:none;">
+      <div>
+        <div class="label">คลิปนี้จะถูกลบอัตโนมัติใน</div>
+        <div class="time" id="countdownTime">15:00</div>
+      </div>
+      <button class="btn-ghost" id="downloadBtn">ดาวน์โหลดคลิปของฉัน</button>
+    </div>
+
+    <div class="status-row" id="statusRow" style="display:none;">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText"></span>
+    </div>
+  </div>
+
+  <!-- Step 2: transcript -->
+  <div class="step">
+    <h2>2 — วางบทพูดหรือซับไตเติลภาษาลาว</h2>
+    <p class="hint">คัดลอกข้อความที่มีอยู่แล้ว (เช่น ซับจาก YouTube หรือบทพูดที่พิมพ์เอง) มาวางตรงนี้</p>
+    <textarea id="transcriptInput" placeholder="ວາງຂໍ້ຄວາມພາສາລາວຂອງທ່ານທີ່ນີ້..."></textarea>
+    <p class="caveat">หมายเหตุ: เว็บนี้แยกคำศัพท์โดยตัดตามช่องว่างและเครื่องหมายวรรคตอนในข้อความที่วาง หากต้นฉบับไม่มีการเว้นวรรคระหว่างคำ ผลลัพธ์อาจออกมาเป็นวลีแทนที่จะเป็นคำเดี่ยว ๆ</p>
+    <button class="btn-primary" id="extractBtn">ดึงคำศัพท์</button>
+  </div>
+
+  <!-- Vocab results -->
+  <div class="step" id="vocabSection">
+    <h2>คำศัพท์ที่พบ</h2>
+    <p class="vocab-meta" id="vocabMeta"></p>
+    <div class="vocab-grid" id="vocabGrid"></div>
+  </div>
+
+  <footer>
+    ไฟล์วิดีโอเก็บไว้ชั่วคราวใน Firebase Storage และถูกลบอัตโนมัติ — ไม่มีการเก็บถาวร
+  </footer>
+</div>
+
+<!-- Firebase (compat SDK, loaded from Firebase's own CDN) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+
+<script>
+/* =========================================================
+   1) ใส่ Firebase config ของพี่เองตรงนี้
+      (หาได้จาก Firebase Console > Project settings > General
+       > Your apps > SDK setup and configuration)
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCWwHDyvkxyjRirPewhUWFY9e1J1VM22Bk",
+  authDomain: "lao-clip-vocab.firebaseapp.com",
+  projectId: "lao-clip-vocab",
+  storageBucket: "lao-clip-vocab.firebasestorage.app",
+  messagingSenderId: "104644758193",
+  appId: "1:104644758193:web:5f97f0ff3201604c70b090"
+};
+
+const EXPIRY_MINUTES = 15;
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+let currentUid = null;
+let currentClip = null; // { docId, storagePath, uploadedAtMs }
+let countdownTimer = null;
+let autoDeleteTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const fileInput = $('fileInput');
+const dropzone = $('dropzone');
+const fileChip = $('fileChip');
+const fileName = $('fileName');
+const fileSize = $('fileSize');
+const uploadBtn = $('uploadBtn');
+const progressTrack = $('progressTrack');
+const progressFill = $('progressFill');
+const countdownBox = $('countdownBox');
+const countdownTime = $('countdownTime');
+const downloadBtn = $('downloadBtn');
+const statusRow = $('statusRow');
+const statusDot = $('statusDot');
+const statusText = $('statusText');
+
+let selectedFile = null;
+
+function humanSize(bytes){
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function setStatus(text, warn=false){
+  statusRow.style.display = 'flex';
+  statusText.textContent = text;
+  statusDot.classList.toggle('warn', warn);
+}
+
+fileInput.addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  selectedFile = f;
+  fileChip.style.display = 'flex';
+  fileName.textContent = f.name;
+  fileSize.textContent = humanSize(f.size);
+  uploadBtn.disabled = false;
+});
+
+['dragover','dragleave','drop'].forEach(evt=>{
+  dropzone.addEventListener(evt, (e)=>{
+    e.preventDefault();
+    if (evt==='dragover') dropzone.classList.add('drag');
+    else dropzone.classList.remove('drag');
+    if (evt==='drop' && e.dataTransfer.files[0]) {
+      fileInput.files = e.dataTransfer.files;
+      fileInput.dispatchEvent(new Event('change'));
+    }
+  });
+});
+
+/* ---------- Auth: sign in anonymously, then run cleanup sweep ---------- */
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    currentUid = user.uid;
+    runCleanupSweep();
+  }
+});
+auth.signInAnonymously().catch((err) => {
+  setStatus('เข้าสู่ระบบไม่สำเร็จ: ' + err.message, true);
+});
+
+/* ---------- Cleanup sweep: delete any clip older than EXPIRY_MINUTES ----------
+   Runs whenever anyone opens the page (while signed in). Security rules allow
+   deleting any clip whose uploadedAt is older than the expiry window, not just
+   your own — this is what keeps the shared storage pool from filling up. */
+async function runCleanupSweep(){
+  try {
+    const cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - EXPIRY_MINUTES*60*1000);
+    const expired = await db.collection('clips').where('uploadedAt', '<', cutoff).get();
+    const jobs = [];
+    expired.forEach(doc => {
+      const data = doc.data();
+      jobs.push(
+        storage.ref(data.storagePath).delete().catch(()=>{}).then(() =>
+          doc.ref.delete().catch(()=>{})
+        )
+      );
+    });
+    await Promise.all(jobs);
+  } catch (err) {
+    // Non-fatal: cleanup is best-effort and happens again on the next visit.
+    console.warn('cleanup sweep skipped:', err.message);
+  }
+}
+
+/* ---------- Upload ---------- */
+uploadBtn.addEventListener('click', async () => {
+  if (!selectedFile || !currentUid) return;
+  uploadBtn.disabled = true;
+  setStatus('กำลังอัปโหลด...');
+  progressTrack.style.display = 'block';
+
+  const path = `clips/${currentUid}/${Date.now()}_${selectedFile.name}`;
+  const ref = storage.ref(path);
+  const task = ref.put(selectedFile);
+
+  task.on('state_changed', (snap) => {
+    const pct = (snap.bytesTransferred / snap.totalBytes) * 100;
+    progressFill.style.width = pct + '%';
+  }, (err) => {
+    setStatus('อัปโหลดไม่สำเร็จ: ' + err.message, true);
+    uploadBtn.disabled = false;
+  }, async () => {
+    const uploadedAt = firebase.firestore.Timestamp.now();
+    const docRef = await db.collection('clips').add({
+      ownerUid: currentUid,
+      storagePath: path,
+      uploadedAt
+    });
+    currentClip = { docId: docRef.id, storagePath: path, uploadedAtMs: Date.now() };
+    setStatus('อัปโหลดสำเร็จ — คลิปพร้อมใช้งานแล้ว');
+    countdownBox.style.display = 'flex';
+    startCountdown();
+  });
+});
+
+function startCountdown(){
+  clearInterval(countdownTimer);
+  clearTimeout(autoDeleteTimer);
+
+  const endAt = currentClip.uploadedAtMs + EXPIRY_MINUTES*60*1000;
+
+  countdownTimer = setInterval(() => {
+    const remaining = Math.max(0, endAt - Date.now());
+    const mm = String(Math.floor(remaining/60000)).padStart(2,'0');
+    const ss = String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
+    countdownTime.textContent = `${mm}:${ss}`;
+    if (remaining <= 0) clearInterval(countdownTimer);
+  }, 1000);
+
+  autoDeleteTimer = setTimeout(deleteCurrentClip, EXPIRY_MINUTES*60*1000);
+}
+
+async function deleteCurrentClip(){
+  if (!currentClip) return;
+  try {
+    await storage.ref(currentClip.storagePath).delete();
+    await db.collection('clips').doc(currentClip.docId).delete();
+    setStatus('คลิปถูกลบอัตโนมัติแล้วตามกำหนดเวลา');
+    countdownBox.style.display = 'none';
+  } catch (err) {
+    setStatus('ลบคลิปอัตโนมัติไม่สำเร็จ: ' + err.message, true);
+  }
+}
+
+downloadBtn.addEventListener('click', async () => {
+  if (!currentClip) return;
+  try {
+    const url = await storage.ref(currentClip.storagePath).getDownloadURL();
+    window.open(url, '_blank');
+  } catch (err) {
+    setStatus('ไม่สามารถดาวน์โหลดได้: ' + err.message, true);
+  }
+});
+
+/* ---------- Vocabulary extraction (fully client-side, no API) ---------- */
+$('extractBtn').addEventListener('click', () => {
+  const raw = $('transcriptInput').value.trim();
+  const vocabSection = $('vocabSection');
+  const vocabGrid = $('vocabGrid');
+  const vocabMeta = $('vocabMeta');
+
+  if (!raw) {
+    vocabSection.style.display = 'block';
+    vocabMeta.textContent = 'ยังไม่มีข้อความให้ดึงคำศัพท์ — วางบทพูดด้านบนก่อนครับ';
+    vocabGrid.innerHTML = '';
+    return;
+  }
+
+  // Split on whitespace and common punctuation; keep remaining chunks as tokens.
+  const tokens = raw
+    .split(/[\s.,!?;:"'“”‘’()\[\]{}«»ฯ…।॥\-–—]+/u)
+    .map(t => t.trim())
+    .filter(t => t.length > 0 && /[\u0E80-\u0EFF]/.test(t)); // keep tokens containing Lao script
+
+  const freq = new Map();
+  tokens.forEach(t => freq.set(t, (freq.get(t) || 0) + 1));
+
+  const sorted = [...freq.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],'lo'));
+
+  vocabSection.style.display = 'block';
+  vocabMeta.textContent = `พบคำศัพท์ที่ไม่ซ้ำกัน ${sorted.length} คำ จากทั้งหมด ${tokens.length} คำที่ตัดได้`;
+  vocabGrid.innerHTML = sorted.map(([word,count]) => `
+    <div class="vocab-card">
+      <div class="vocab-word">${word}</div>
+      <div class="vocab-count">พบ ${count} ครั้ง</div>
+    </div>
+  `).join('');
+});
+</script>
+</body>
+</html>
